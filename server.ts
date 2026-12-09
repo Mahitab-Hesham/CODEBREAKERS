@@ -544,5 +544,7 @@ if (!isVercel) {
 // ============================================
 // Vercel Express Export
 // ============================================
-
+app.get("/", (_req, res) => {
+  res.sendFile(path.resolve(process.cwd(), "public", "index.html"));
+});
 export default app;
