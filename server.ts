@@ -46,7 +46,7 @@ const VALID_CONCEPTS = new Set<ConceptKey>([
 // ============================================
 
 const app = express();
-
+app.use(express.static(path.resolve(process.cwd(), "public")));
 const port = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === "production";
 const isVercel = process.env.VERCEL === "1";
@@ -92,9 +92,7 @@ app.get("/api/health", async (_req: Request, res: Response) => {
       const client = await pool.connect();
 
       try {
-        const pingRes = await client.query<{ ok: number }>(
-          "SELECT 1 AS ok",
-        );
+        const pingRes = await client.query<{ ok: number }>("SELECT 1 AS ok");
 
         selectOnePassed = pingRes.rows[0]?.ok === 1;
 
@@ -136,9 +134,7 @@ app.get("/api/health", async (_req: Request, res: Response) => {
       ...(dbError ? { error: dbError } : {}),
     },
 
-    geminiConfigured: Boolean(
-      geminiKey && geminiKey !== "MY_GEMINI_API_KEY",
-    ),
+    geminiConfigured: Boolean(geminiKey && geminiKey !== "MY_GEMINI_API_KEY"),
 
     geminiAvailability: tutorDiagnostics,
     databaseConfigured: isDatabaseConfigured(),
@@ -151,11 +147,9 @@ app.get("/api/health", async (_req: Request, res: Response) => {
 // ============================================
 
 app.get("/api/tutor/diagnostics", async (req: Request, res: Response) => {
-  const shouldProbe =
-    req.query.probe === "1" || req.query.probe === "true";
+  const shouldProbe = req.query.probe === "1" || req.query.probe === "true";
 
-  const includeModels =
-    req.query.models === "1" || req.query.models === "true";
+  const includeModels = req.query.models === "1" || req.query.models === "true";
 
   const userId = extractOptionalUserId(req);
 
@@ -178,9 +172,7 @@ app.get("/api/tutor/diagnostics", async (req: Request, res: Response) => {
       const client = await pool.connect();
 
       try {
-        const pingRes = await client.query<{ ok: number }>(
-          "SELECT 1 AS ok",
-        );
+        const pingRes = await client.query<{ ok: number }>("SELECT 1 AS ok");
 
         databaseConnected = pingRes.rows[0]?.ok === 1;
       } finally {
@@ -205,71 +197,58 @@ app.get("/api/tutor/diagnostics", async (req: Request, res: Response) => {
 // Misconception Detection
 // ============================================
 
-app.post(
-  "/api/misconception/analyze",
-  (req: Request, res: Response) => {
-    const body = req.body as Record<string, unknown> | null;
+app.post("/api/misconception/analyze", (req: Request, res: Response) => {
+  const body = req.body as Record<string, unknown> | null;
 
-    if (!body || typeof body !== "object") {
-      res.status(400).json({
-        error: "Invalid request body.",
-      });
-      return;
-    }
-
-    const concept = String(body.concept ?? "") as ConceptKey;
-
-    const errorCategory = String(
-      body.errorCategory ?? "syntax_or_logic",
-    ).slice(0, 64);
-
-    const repeatedErrors = Number(body.repeatedErrors ?? 0);
-    const attempts = Number(body.attempts ?? 1);
-    const previousPerformance = Number(
-      body.previousPerformance ?? 50,
-    );
-
-    if (!VALID_CONCEPTS.has(concept)) {
-      res.status(400).json({
-        error: "Unsupported programming concept.",
-      });
-      return;
-    }
-
-    if (
-      !Number.isFinite(repeatedErrors) ||
-      !Number.isFinite(attempts) ||
-      !Number.isFinite(previousPerformance)
-    ) {
-      res.status(400).json({
-        error: "Numeric feature values are required.",
-      });
-      return;
-    }
-
-    const prediction = analyzeMisconception({
-      concept,
-      errorCategory,
-
-      repeatedErrors: Math.max(
-        0,
-        Math.min(50, repeatedErrors),
-      ),
-
-      attempts: Math.max(
-        1,
-        Math.min(50, attempts),
-      ),
-
-      previousPerformance: Math.max(
-        0,
-        Math.min(100, previousPerformance),
-      ),
+  if (!body || typeof body !== "object") {
+    res.status(400).json({
+      error: "Invalid request body.",
     });
+    return;
+  }
 
-    res.json(prediction);
-  },
-);
+  const concept = String(body.concept ?? "") as ConceptKey;
+
+  const errorCategory = String(body.errorCategory ?? "syntax_or_logic").slice(
+    0,
+    64,
+  );
+
+  const repeatedErrors = Number(body.repeatedErrors ?? 0);
+  const attempts = Number(body.attempts ?? 1);
+  const previousPerformance = Number(body.previousPerformance ?? 50);
+
+  if (!VALID_CONCEPTS.has(concept)) {
+    res.status(400).json({
+      error: "Unsupported programming concept.",
+    });
+    return;
+  }
+
+  if (
+    !Number.isFinite(repeatedErrors) ||
+    !Number.isFinite(attempts) ||
+    !Number.isFinite(previousPerformance)
+  ) {
+    res.status(400).json({
+      error: "Numeric feature values are required.",
+    });
+    return;
+  }
+
+  const prediction = analyzeMisconception({
+    concept,
+    errorCategory,
+
+    repeatedErrors: Math.max(0, Math.min(50, repeatedErrors)),
+
+    attempts: Math.max(1, Math.min(50, attempts)),
+
+    previousPerformance: Math.max(0, Math.min(100, previousPerformance)),
+  });
+
+  res.json(prediction);
+});
 
 // ============================================
 // Byte AI Programming Tutor
@@ -312,9 +291,7 @@ app.post("/api/tutor/hint", async (req: Request, res: Response) => {
 
   const previousMistakes = Array.isArray(body.previousMistakes)
     ? body.previousMistakes
-        .filter(
-          (item): item is string => typeof item === "string",
-        )
+        .filter((item): item is string => typeof item === "string")
         .slice(-5)
         .map((item) => item.slice(0, 200))
     : [];
@@ -326,11 +303,7 @@ app.post("/api/tutor/hint", async (req: Request, res: Response) => {
     return;
   }
 
-  if (
-    hintLevelNum !== 1 &&
-    hintLevelNum !== 2 &&
-    hintLevelNum !== 3
-  ) {
+  if (hintLevelNum !== 1 && hintLevelNum !== 2 && hintLevelNum !== 3) {
     res.status(400).json({
       error: "hintLevel must be 1, 2, or 3.",
     });
@@ -360,9 +333,7 @@ app.post("/api/tutor/hint", async (req: Request, res: Response) => {
     codeSnippet,
     hintLevel: hintLevelNum as 1 | 2 | 3,
     previousMistakes,
-    learningLevel: Number.isFinite(learningLevel)
-      ? learningLevel
-      : 1,
+    learningLevel: Number.isFinite(learningLevel) ? learningLevel : 1,
     detectedMisconception,
     studentKey,
   };
@@ -381,10 +352,7 @@ app.post("/api/tutor/hint", async (req: Request, res: Response) => {
 
   // Streaming response
   if (wantsStream) {
-    res.setHeader(
-      "Content-Type",
-      "text/event-stream; charset=utf-8",
-    );
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
 
     res.setHeader("Cache-Control", "no-cache, no-transform");
     res.setHeader("Connection", "keep-alive");
@@ -402,9 +370,7 @@ app.post("/api/tutor/hint", async (req: Request, res: Response) => {
     const sendEvent = (event: string, data: unknown) => {
       if (clientDisconnected || res.writableEnded) return;
 
-      res.write(
-        `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`,
-      );
+      res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
     try {
@@ -505,15 +471,9 @@ async function startLocalServer() {
 
         let html = fs.readFileSync(templatePath, "utf-8");
 
-        html = await vite.transformIndexHtml(
-          req.originalUrl,
-          html,
-        );
+        html = await vite.transformIndexHtml(req.originalUrl, html);
 
-        res
-          .status(200)
-          .set({ "Content-Type": "text/html" })
-          .end(html);
+        res.status(200).set({ "Content-Type": "text/html" }).end(html);
       } catch (e) {
         vite.ssrFixStacktrace(e as Error);
         next(e);
@@ -529,9 +489,7 @@ async function startLocalServer() {
   }
 
   app.listen(port, "0.0.0.0", () => {
-    console.log(
-      `CODEBREAKERS server running on http://0.0.0.0:${port}`,
-    );
+    console.log(`CODEBREAKERS server running on http://0.0.0.0:${port}`);
   });
 }
 
