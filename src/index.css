@@ -1,0 +1,499 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cb-bg: #171A20;
+  --color-cb-surface: #1D2129;
+  --color-cb-blue: #0076AD;
+  --color-cb-blue-hover: #0088C7;
+  --color-cb-white: #FFFFFF;
+  --color-cb-silver: #C5C8CE;
+
+  --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --cb-bg: #171A20;
+  --cb-surface: #1D2129;
+  --cb-surface-elevated: #232833;
+  --cb-accent: #0076AD;
+  --cb-accent-hover: #0088C7;
+  --cb-text-primary: #FFFFFF;
+  --cb-text-secondary: #C5C8CE;
+  --cb-border: rgba(197, 200, 206, 0.2);
+  --cb-focus-ring: #38BDF8;
+  --cb-font-scale: 1;
+  --cb-body-font: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --cb-display-font: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  --cb-mono-font: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ==========================================================================
+   Global Functional Font Scaling (Normal 100%, Large 115%, Extra Large 130%)
+   ========================================================================== */
+html {
+  font-size: 100%;
+}
+
+html[data-font-size="normal"] {
+  font-size: 100%;
+  --cb-font-scale: 1;
+}
+
+html[data-font-size="large"] {
+  font-size: 115%;
+  --cb-font-scale: 1.15;
+}
+
+html[data-font-size="xlarge"] {
+  font-size: 130%;
+  --cb-font-scale: 1.3;
+}
+
+/* Scale hardcoded micro px utility classes via root rem when Large/XLarge active */
+[data-font-size="large"] .text-\[10px\],
+[data-font-size="xlarge"] .text-\[10px\] {
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+
+[data-font-size="large"] .text-\[11px\],
+[data-font-size="xlarge"] .text-\[11px\] {
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+[data-font-size="large"] .text-\[13px\],
+[data-font-size="xlarge"] .text-\[13px\] {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Prevent clipping/truncation at Large/Extra Large scale or narrow 200% zoom viewports */
+[data-font-size="large"] .line-clamp-2,
+[data-font-size="xlarge"] .line-clamp-2 {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+}
+
+@media (max-width: 760px) {
+  button.whitespace-nowrap,
+  a.whitespace-nowrap,
+  button .whitespace-nowrap,
+  a .whitespace-nowrap {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Preserve code block & code editor legibility and intentional formatting */
+pre,
+code,
+kbd,
+[aria-label="Code snippet"],
+[data-code-block="true"],
+#challenge-code-input {
+  font-family: var(--cb-mono-font) !important;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+[data-font-size="large"] [aria-label="Code snippet"],
+[data-font-size="large"] [data-code-block="true"],
+[data-font-size="large"] pre {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+[data-font-size="xlarge"] [aria-label="Code snippet"],
+[data-font-size="xlarge"] [data-code-block="true"],
+[data-font-size="xlarge"] pre {
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   Genuine Dyslexia-Friendly Font (Local Lexend)
+   ========================================================================== */
+[data-dyslexia-font="true"] {
+  --cb-body-font: "Lexend", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --cb-display-font: "Lexend", "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Lexend", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Lexend", "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-dyslexia-font="true"],
+[data-dyslexia-font="true"] body,
+[data-dyslexia-font="true"] button,
+[data-dyslexia-font="true"] select,
+[data-dyslexia-font="true"] input:not(.font-mono),
+[data-dyslexia-font="true"] textarea:not(.font-mono),
+[data-dyslexia-font="true"] .font-sans,
+[data-dyslexia-font="true"] .font-display {
+  font-family: "Lexend", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
+  letter-spacing: 0.015em;
+  word-spacing: 0.05em;
+}
+
+[data-dyslexia-font="true"] .font-mono,
+[data-dyslexia-font="true"] code,
+[data-dyslexia-font="true"] pre,
+[data-dyslexia-font="true"] kbd,
+[data-dyslexia-font="true"] [aria-label="Code snippet"],
+[data-dyslexia-font="true"] [data-code-block="true"],
+[data-dyslexia-font="true"] #challenge-code-input {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+[data-text-spacing="true"] p,
+[data-text-spacing="true"] li,
+[data-text-spacing="true"] label,
+[data-text-spacing="true"] span:not(.font-mono) {
+  letter-spacing: 0.04em;
+  word-spacing: 0.1em;
+  line-height: 1.65;
+}
+
+[data-text-spacing="true"] pre,
+[data-text-spacing="true"] code,
+[data-text-spacing="true"] kbd,
+[data-text-spacing="true"] [aria-label="Code snippet"],
+[data-text-spacing="true"] [aria-label="Code snippet"] span,
+[data-text-spacing="true"] [data-code-block="true"],
+[data-text-spacing="true"] [data-code-block="true"] span,
+[data-text-spacing="true"] #challenge-code-input {
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+}
+
+/* ==========================================================================
+   Real High Contrast Mode (WCAG 2.2 AA/AAA Tokens — Zero CSS filter hacks)
+   ========================================================================== */
+[data-high-contrast="true"],
+.high-contrast {
+  --cb-bg: #000000;
+  --cb-surface: #0B0E14;
+  --cb-surface-elevated: #141923;
+  --cb-accent: #38BDF8;
+  --cb-accent-btn: #005F94;
+  --cb-accent-btn-hover: #0073B3;
+  --cb-text-primary: #FFFFFF;
+  --cb-text-secondary: #E2E8F0;
+  --cb-text-muted: #CBD5E1;
+  --cb-border: #CBD5E1;
+  --cb-border-subtle: #94A3B8;
+  --cb-success-text: #86EFAC;
+  --cb-success-border: #4ADE80;
+  --cb-warning-text: #FDE047;
+  --cb-warning-border: #FACC15;
+  --cb-error-text: #FCA5A5;
+  --cb-error-border: #F87171;
+  --cb-focus-ring: #FFFFFF;
+}
+
+[data-high-contrast="true"] body,
+[data-high-contrast="true"] #root,
+.high-contrast {
+  background-color: var(--cb-bg) !important;
+  color: var(--cb-text-primary) !important;
+}
+
+/* High-contrast backgrounds & card surfaces */
+[data-high-contrast="true"] [class*="bg-[#171A20]"],
+[data-high-contrast="true"] [class*="bg-[#11141A]"] {
+  background-color: var(--cb-bg) !important;
+}
+
+[data-high-contrast="true"] [class*="bg-[#1D2129]"] {
+  background-color: var(--cb-surface) !important;
+}
+
+/* High-contrast readable text tokens (15.5:1 to 21:1) */
+[data-high-contrast="true"] [class*="text-[#C5C8CE]"],
+[data-high-contrast="true"] [class*="text-[#AEB4BE]"],
+[data-high-contrast="true"] [class*="text-[#9CA3AF]"],
+[data-high-contrast="true"] [class*="text-[#858D99]"] {
+  color: var(--cb-text-secondary) !important;
+}
+
+[data-high-contrast="true"] [class*="text-[#E1E4E8]"] {
+  color: var(--cb-text-primary) !important;
+}
+
+/* High-contrast accent text (#38BDF8 = 10.7:1 on #000000, 9.8:1 on #0B0E14) */
+[data-high-contrast="true"] [class*="text-[#0076AD]"] {
+  color: var(--cb-accent) !important;
+}
+
+/* High-contrast borders (7.5:1 to 13.7:1) */
+[data-high-contrast="true"] [class*="border-[#C5C8CE]"],
+[data-high-contrast="true"] [class*="border-[#374151]"] {
+  border-color: var(--cb-border-subtle) !important;
+}
+
+[data-high-contrast="true"] [class*="border-[#0076AD]"] {
+  border-color: var(--cb-accent) !important;
+}
+
+/* High-contrast primary action buttons (#005F94 + #FFFFFF = 6.82:1, border #38BDF8 = 10.7:1) */
+[data-high-contrast="true"] button.bg-\[\#0076AD\],
+[data-high-contrast="true"] a.bg-\[\#0076AD\] {
+  background-color: var(--cb-accent-btn) !important;
+  color: var(--cb-text-primary) !important;
+  border: 2px solid var(--cb-accent) !important;
+}
+
+[data-high-contrast="true"] button.bg-\[\#0076AD\]:hover:not(:disabled),
+[data-high-contrast="true"] a.bg-\[\#0076AD\]:hover {
+  background-color: var(--cb-accent-btn-hover) !important;
+}
+
+/* High-contrast inputs, selects, textareas */
+[data-high-contrast="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+[data-high-contrast="true"] select,
+[data-high-contrast="true"] textarea {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  border: 2px solid var(--cb-border) !important;
+}
+
+[data-high-contrast="true"] input::placeholder,
+[data-high-contrast="true"] textarea::placeholder {
+  color: var(--cb-text-muted) !important;
+  opacity: 1 !important;
+}
+
+/* High-contrast translucent accent and error surfaces */
+[data-high-contrast="true"] [class*="bg-[#0076AD]/"] {
+  background-color: #082032 !important;
+  border-color: var(--cb-accent) !important;
+  color: var(--cb-text-primary) !important;
+}
+
+[data-high-contrast="true"] [class*="border-red-"] {
+  border-color: var(--cb-error-border) !important;
+}
+
+[data-high-contrast="true"] [class*="bg-red-"] {
+  background-color: #1C0B0E !important;
+  color: var(--cb-error-text) !important;
+}
+
+/* High-contrast disabled controls (readable text + dashed border, no faint fading) */
+[data-high-contrast="true"] button:disabled,
+[data-high-contrast="true"] input:disabled,
+[data-high-contrast="true"] select:disabled,
+[data-high-contrast="true"] textarea:disabled {
+  opacity: 1 !important;
+  background-color: var(--cb-surface-elevated) !important;
+  color: var(--cb-text-muted) !important;
+  border: 2px dashed var(--cb-border-subtle) !important;
+}
+
+[data-high-contrast="true"] button[role="radio"][aria-checked="true"]:disabled {
+  background-color: #003A5C !important;
+  color: #FFFFFF !important;
+  border: 2px solid var(--cb-accent) !important;
+}
+
+/* High-contrast status indicators */
+[data-high-contrast="true"] [class*="text-[#4ADE80]"],
+[data-high-contrast="true"] [class*="text-[#22C55E]"] {
+  color: var(--cb-success-text) !important;
+}
+
+[data-high-contrast="true"] [class*="border-[#22C55E]"] {
+  border-color: var(--cb-success-border) !important;
+}
+
+[data-high-contrast="true"] [class*="text-[#FBBF24]"],
+[data-high-contrast="true"] [class*="text-[#FDE047]"] {
+  color: var(--cb-warning-text) !important;
+}
+
+/* High-contrast code snippets & line numbers */
+[data-high-contrast="true"] [aria-label="Code snippet"],
+[data-high-contrast="true"] [data-code-block="true"],
+[data-high-contrast="true"] pre {
+  background-color: #000000 !important;
+  border: 2px solid var(--cb-border) !important;
+  color: #FFFFFF !important;
+}
+
+[data-high-contrast="true"] [aria-label="Code snippet"] span,
+[data-high-contrast="true"] [data-code-block="true"] span {
+  color: #FFFFFF !important;
+}
+
+[data-high-contrast="true"] [aria-label="Code snippet"] span.select-none,
+[data-high-contrast="true"] [data-code-block="true"] span.select-none {
+  color: var(--cb-text-muted) !important;
+}
+
+/* High-contrast WAI-ARIA Listbox & Data Tables */
+[data-high-contrast="true"] [role="listbox"] {
+  background-color: #000000 !important;
+  border: 2px solid var(--cb-accent) !important;
+  color: #FFFFFF !important;
+}
+
+[data-high-contrast="true"] [role="option"] {
+  color: var(--cb-text-secondary) !important;
+}
+
+[data-high-contrast="true"] [role="option"][aria-selected="true"] {
+  background-color: var(--cb-accent-btn) !important;
+  color: #FFFFFF !important;
+  border: 1px solid var(--cb-accent) !important;
+}
+
+[data-high-contrast="true"] table th,
+[data-high-contrast="true"] table td {
+  border-color: var(--cb-border-subtle) !important;
+  color: var(--cb-text-primary) !important;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--cb-bg);
+    color: var(--cb-text-primary);
+    font-family: var(--cb-body-font);
+    overflow-x: hidden;
+  }
+
+  /* Global high-visibility keyboard focus indicators (WCAG 2.4.7 / 2.4.11 / 2.4.13) */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible,
+  [role="button"]:focus-visible,
+  [role="radio"]:focus-visible,
+  [role="switch"]:focus-visible,
+  [role="checkbox"]:focus-visible,
+  [role="option"]:focus-visible,
+  [role="tab"]:focus-visible,
+  [role="gridcell"]:focus-visible,
+  [role="slider"]:focus-visible,
+  [role="menuitem"]:focus-visible,
+  [role="combobox"]:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 2px solid #38BDF8 !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+  }
+
+  /* High-contrast mode focus ring (#FFFFFF with crisp glow — 21:1 vs #000000) */
+  .high-contrast button:focus-visible,
+  .high-contrast a:focus-visible,
+  .high-contrast input:focus-visible,
+  .high-contrast select:focus-visible,
+  .high-contrast textarea:focus-visible,
+  .high-contrast summary:focus-visible,
+  .high-contrast [role="button"]:focus-visible,
+  .high-contrast [role="radio"]:focus-visible,
+  .high-contrast [role="switch"]:focus-visible,
+  .high-contrast [role="checkbox"]:focus-visible,
+  .high-contrast [role="option"]:focus-visible,
+  .high-contrast [role="tab"]:focus-visible,
+  .high-contrast [role="gridcell"]:focus-visible,
+  .high-contrast [role="slider"]:focus-visible,
+  .high-contrast [role="menuitem"]:focus-visible,
+  .high-contrast [role="combobox"]:focus-visible,
+  .high-contrast [tabindex]:not([tabindex="-1"]):focus-visible,
+  [data-high-contrast="true"] button:focus-visible,
+  [data-high-contrast="true"] a:focus-visible,
+  [data-high-contrast="true"] input:focus-visible,
+  [data-high-contrast="true"] select:focus-visible,
+  [data-high-contrast="true"] textarea:focus-visible,
+  [data-high-contrast="true"] summary:focus-visible,
+  [data-high-contrast="true"] [role="button"]:focus-visible,
+  [data-high-contrast="true"] [role="radio"]:focus-visible,
+  [data-high-contrast="true"] [role="switch"]:focus-visible,
+  [data-high-contrast="true"] [role="checkbox"]:focus-visible,
+  [data-high-contrast="true"] [role="option"]:focus-visible,
+  [data-high-contrast="true"] [role="tab"]:focus-visible,
+  [data-high-contrast="true"] [role="gridcell"]:focus-visible,
+  [data-high-contrast="true"] [role="slider"]:focus-visible,
+  [data-high-contrast="true"] [role="menuitem"]:focus-visible,
+  [data-high-contrast="true"] [role="combobox"]:focus-visible,
+  [data-high-contrast="true"] [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 2px solid #FFFFFF !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.55) !important;
+  }
+}
+
+/* Subtle custom scrollbar matching dark charcoal palette */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cb-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(197, 200, 206, 0.25);
+  border-radius: 3px;
+}
+
+[data-high-contrast="true"] ::-webkit-scrollbar-thumb {
+  background: var(--cb-border-subtle);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cb-accent);
+}
+
+/* ==========================================================================
+   Phase 4: Sensory & Focus Controls (Focus Mode, Glows, Non-Essential Motion)
+   Focus outlines in @layer base remain preserved with higher specificity.
+   ========================================================================== */
+[data-ambient-glow="false"] .cb-ambient-glow,
+[data-focus-mode="true"] .cb-ambient-glow {
+  display: none !important;
+}
+
+[data-ambient-glow="false"] .cb-title-glow,
+[data-focus-mode="true"] .cb-title-glow {
+  text-shadow: none !important;
+}
+
+[data-ambient-glow="false"] [class*="shadow-[0_0_"]:not(:focus-visible),
+[data-focus-mode="true"] [class*="shadow-[0_0_"]:not(:focus-visible) {
+  box-shadow: none !important;
+}
+
+[data-non-essential-motion="false"] .cb-float-motion,
+[data-focus-mode="true"] .cb-float-motion {
+  animation: none !important;
+  transform: none !important;
+}
+
+[data-focus-mode="true"] .cb-focus-calm {
+  backdrop-filter: none !important;
+}
+
+[data-code-block="true"]:focus-visible {
+  outline: 2px solid #38BDF8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+
+[data-high-contrast="true"] [data-code-block="true"]:focus-visible {
+  outline: 2px solid #FFFFFF !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.55) !important;
+}
+

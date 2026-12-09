@@ -1,0 +1,8 @@
+{
+  "name": " CODEBREAKERS v3",
+  "description": "Learn to Code. Dare to Decode. An interactive educational programming learning game featuring Byte.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

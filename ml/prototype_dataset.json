@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "label": "PROTOTYPE_DATASET_V1",
+    "description": "Labeled prototype dataset mapping beginner error patterns to CODEBREAKERS misconception classes for Scikit-learn training and rule-based fallback validation.",
+    "isProductionTrained": false
+  },
+  "samples": [
+    { "concept": "variables", "errorCategory": "assignment_order", "repeatedErrors": 2, "attempts": 3, "previousPerformance": 45, "label": "Variable Misconception" },
+    { "concept": "variables", "errorCategory": "overwrite_value", "repeatedErrors": 3, "attempts": 4, "previousPerformance": 30, "label": "Variable Misconception" },
+    { "concept": "variables", "errorCategory": "type_mismatch", "repeatedErrors": 1, "attempts": 2, "previousPerformance": 55, "label": "Variable Misconception" },
+    { "concept": "conditions", "errorCategory": "inverted_comparison", "repeatedErrors": 2, "attempts": 3, "previousPerformance": 48, "label": "Condition Misconception" },
+    { "concept": "conditions", "errorCategory": "boundary_equality", "repeatedErrors": 2, "attempts": 2, "previousPerformance": 50, "label": "Condition Misconception" },
+    { "concept": "conditions", "errorCategory": "boolean_logic", "repeatedErrors": 3, "attempts": 4, "previousPerformance": 35, "label": "Condition Misconception" },
+    { "concept": "loops", "errorCategory": "off_by_one", "repeatedErrors": 2, "attempts": 3, "previousPerformance": 42, "label": "Loop Misconception" },
+    { "concept": "loops", "errorCategory": "infinite_or_early_stop", "repeatedErrors": 3, "attempts": 4, "previousPerformance": 32, "label": "Loop Misconception" },
+    { "concept": "loops", "errorCategory": "accumulator_reset", "repeatedErrors": 2, "attempts": 3, "previousPerformance": 40, "label": "Loop Misconception" },
+    { "concept": "functions", "errorCategory": "missing_return", "repeatedErrors": 2, "attempts": 3, "previousPerformance": 44, "label": "Function Misconception" },
+    { "concept": "functions", "errorCategory": "parameter_order", "repeatedErrors": 2, "attempts": 2, "previousPerformance": 52, "label": "Function Misconception" },
+    { "concept": "functions", "errorCategory": "scope_confusion", "repeatedErrors": 3, "attempts": 4, "previousPerformance": 34, "label": "Function Misconception" }
+  ]
+}
