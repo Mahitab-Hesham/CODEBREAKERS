@@ -1,14 +1,20 @@
-import 'dotenv/config';
-import express, { type Request, type Response } from 'express';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { connectDB, getLastDbError, isDatabaseConfigured, pool, sanitizeDbError } from './server/db.ts';
-import { apiRouter } from './server/routes/api.ts';
+import "dotenv/config";
+import express, { type Request, type Response } from "express";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import {
+  connectDB,
+  getLastDbError,
+  isDatabaseConfigured,
+  pool,
+  sanitizeDbError,
+} from "./server/db.ts";
+import { apiRouter } from "./server/routes/api.ts";
 import {
   analyzeMisconception,
   type ConceptKey,
-} from './server/misconceptionService.ts';
+} from "./server/misconceptionService.ts";
 import {
   checkGeminiAvailability,
   generateByteTutorHint,
@@ -17,35 +23,35 @@ import {
   inspectAlternativeFreeModels,
   resolveStudentBucketKey,
   TutorServiceError,
-} from './server/tutorService.ts';
-import { extractOptionalUserId } from './server/middleware/auth.ts';
+} from "./server/tutorService.ts";
+import { extractOptionalUserId } from "./server/middleware/auth.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const VALID_CONCEPTS = new Set<ConceptKey>([
-  'variables',
-  'conditions',
-  'loops',
-  'functions',
+  "variables",
+  "conditions",
+  "loops",
+  "functions",
 ]);
 
 async function createAppServer() {
   const app = express();
   const port = 3000;
-  const isProd = process.env.NODE_ENV === 'production';
+  const isProd = process.env.NODE_ENV === "production";
 
-  app.set('trust proxy', 1);
-  app.use(express.json({ limit: '64kb' }));
+  app.set("trust proxy", 1);
+  app.use(express.json({ limit: "64kb" }));
 
   // Attempt Supabase PostgreSQL connection (never crash preview server if unconfigured)
   await connectDB();
 
   // Mount Auth, Profile, Accessibility, and Progress REST API routes
-  app.use('/api', apiRouter);
+  app.use("/api", apiRouter);
 
   // Health & integration readiness endpoint
-  app.get('/api/health', async (_req: Request, res: Response) => {
+  app.get("/api/health", async (_req: Request, res: Response) => {
     const geminiKey = process.env.GEMINI_API_KEY;
     let isDbConnected = false;
     let selectOnePassed = false;
@@ -57,10 +63,13 @@ async function createAppServer() {
       try {
         const client = await pool.connect();
         try {
-          const pingRes = await client.query<{ ok: number }>('SELECT 1 AS ok');
+          const pingRes = await client.query<{ ok: number }>("SELECT 1 AS ok");
           selectOnePassed = pingRes.rows[0]?.ok === 1;
-          const infoRes = await client.query<{ database_name: string; db_user: string }>(
-            'SELECT current_database() AS database_name, current_user AS db_user'
+          const infoRes = await client.query<{
+            database_name: string;
+            db_user: string;
+          }>(
+            "SELECT current_database() AS database_name, current_user AS db_user",
           );
           databaseName = infoRes.rows[0]?.database_name ?? null;
           dbUser = infoRes.rows[0]?.db_user ?? null;
@@ -79,28 +88,29 @@ async function createAppServer() {
     const tutorDiagnostics = getTutorDiagnosticsSnapshot();
 
     res.json({
-      status: 'ok',
-      serverStatus: 'healthy',
-      backendStatus: 'online',
+      status: "ok",
+      serverStatus: "healthy",
+      backendStatus: "online",
       databaseConnection: {
         isConnected: isDbConnected,
         selectOnePassed,
         databaseName,
         dbUser,
-        provider: 'supabase-postgresql',
+        provider: "supabase-postgresql",
         ...(dbError ? { error: dbError } : {}),
       },
-      geminiConfigured: Boolean(geminiKey && geminiKey !== 'MY_GEMINI_API_KEY'),
+      geminiConfigured: Boolean(geminiKey && geminiKey !== "MY_GEMINI_API_KEY"),
       geminiAvailability: tutorDiagnostics,
       databaseConfigured: isDatabaseConfigured(),
-      mlMode: 'rule-based-fallback',
+      mlMode: "rule-based-fallback",
     });
   });
 
   // Safe AI Tutor diagnostics endpoint (never exposes keys, tokens, DB URLs, or student PII)
-  app.get('/api/tutor/diagnostics', async (req: Request, res: Response) => {
-    const shouldProbe = req.query.probe === '1' || req.query.probe === 'true';
-    const includeModels = req.query.models === '1' || req.query.models === 'true';
+  app.get("/api/tutor/diagnostics", async (req: Request, res: Response) => {
+    const shouldProbe = req.query.probe === "1" || req.query.probe === "true";
+    const includeModels =
+      req.query.models === "1" || req.query.models === "true";
 
     const userId = extractOptionalUserId(req);
     const studentKey = resolveStudentBucketKey(userId, req.ip);
@@ -119,7 +129,7 @@ async function createAppServer() {
       try {
         const client = await pool.connect();
         try {
-          const pingRes = await client.query<{ ok: number }>('SELECT 1 AS ok');
+          const pingRes = await client.query<{ ok: number }>("SELECT 1 AS ok");
           databaseConnected = pingRes.rows[0]?.ok === 1;
         } finally {
           client.release();
@@ -130,7 +140,7 @@ async function createAppServer() {
     }
 
     res.json({
-      backendStatus: 'online',
+      backendStatus: "online",
       databaseConnected,
       databaseConfigured: isDatabaseConfigured(),
       gemini: snapshot,
@@ -140,24 +150,24 @@ async function createAppServer() {
   });
 
   // Misconception detection endpoint
-  app.post('/api/misconception/analyze', (req: Request, res: Response) => {
+  app.post("/api/misconception/analyze", (req: Request, res: Response) => {
     const body = req.body as Record<string, unknown> | null;
-    if (!body || typeof body !== 'object') {
-      res.status(400).json({ error: 'Invalid request body.' });
+    if (!body || typeof body !== "object") {
+      res.status(400).json({ error: "Invalid request body." });
       return;
     }
 
-    const concept = String(body.concept ?? '') as ConceptKey;
-    const errorCategory = String(body.errorCategory ?? 'syntax_or_logic').slice(
+    const concept = String(body.concept ?? "") as ConceptKey;
+    const errorCategory = String(body.errorCategory ?? "syntax_or_logic").slice(
       0,
-      64
+      64,
     );
     const repeatedErrors = Number(body.repeatedErrors ?? 0);
     const attempts = Number(body.attempts ?? 1);
     const previousPerformance = Number(body.previousPerformance ?? 50);
 
     if (!VALID_CONCEPTS.has(concept)) {
-      res.status(400).json({ error: 'Unsupported programming concept.' });
+      res.status(400).json({ error: "Unsupported programming concept." });
       return;
     }
 
@@ -166,7 +176,7 @@ async function createAppServer() {
       !Number.isFinite(attempts) ||
       !Number.isFinite(previousPerformance)
     ) {
-      res.status(400).json({ error: 'Numeric feature values are required.' });
+      res.status(400).json({ error: "Numeric feature values are required." });
       return;
     }
 
@@ -182,61 +192,63 @@ async function createAppServer() {
   });
 
   // Byte AI Programming Tutor endpoint
-  app.post('/api/tutor/hint', async (req: Request, res: Response) => {
+  app.post("/api/tutor/hint", async (req: Request, res: Response) => {
     const body = req.body as Record<string, unknown> | null;
-    if (!body || typeof body !== 'object') {
-      res.status(400).json({ error: 'Invalid request body.' });
+    if (!body || typeof body !== "object") {
+      res.status(400).json({ error: "Invalid request body." });
       return;
     }
 
-    const concept = String(body.concept ?? '') as ConceptKey;
+    const concept = String(body.concept ?? "") as ConceptKey;
     const hintLevelNum = Number(body.hintLevel ?? 1);
-    const studentAnswer = String(body.studentAnswer ?? '').trim().slice(0, 500);
-    const expectedAnswer = String(body.expectedAnswer ?? '')
+    const studentAnswer = String(body.studentAnswer ?? "")
       .trim()
       .slice(0, 500);
-    const questionPrompt = String(body.questionPrompt ?? '')
+    const expectedAnswer = String(body.expectedAnswer ?? "")
+      .trim()
+      .slice(0, 500);
+    const questionPrompt = String(body.questionPrompt ?? "")
       .trim()
       .slice(0, 1000);
-    const codeSnippet = String(body.codeSnippet ?? '').slice(0, 1500);
+    const codeSnippet = String(body.codeSnippet ?? "").slice(0, 1500);
     const learningLevel = Number(body.learningLevel ?? 1);
     const detectedMisconception =
-      typeof body.detectedMisconception === 'string'
+      typeof body.detectedMisconception === "string"
         ? body.detectedMisconception.slice(0, 120)
         : undefined;
     const previousMistakes = Array.isArray(body.previousMistakes)
       ? body.previousMistakes
-          .filter((item): item is string => typeof item === 'string')
+          .filter((item): item is string => typeof item === "string")
           .slice(-5)
           .map((item) => item.slice(0, 200))
       : [];
 
     if (!VALID_CONCEPTS.has(concept)) {
-      res.status(400).json({ error: 'Invalid programming concept.' });
+      res.status(400).json({ error: "Invalid programming concept." });
       return;
     }
 
     if (hintLevelNum !== 1 && hintLevelNum !== 2 && hintLevelNum !== 3) {
-      res.status(400).json({ error: 'hintLevel must be 1, 2, or 3.' });
+      res.status(400).json({ error: "hintLevel must be 1, 2, or 3." });
       return;
     }
 
     if (!questionPrompt || !expectedAnswer) {
       res
         .status(400)
-        .json({ error: 'questionPrompt and expectedAnswer are required.' });
+        .json({ error: "questionPrompt and expectedAnswer are required." });
       return;
     }
 
     const wantsStream =
-      req.headers.accept?.includes('text/event-stream') ||
-      req.query.stream === '1';
+      req.headers.accept?.includes("text/event-stream") ||
+      req.query.stream === "1";
 
     const userId = extractOptionalUserId(req);
     const studentKey = resolveStudentBucketKey(userId, req.ip);
 
     const tutorPayload = {
-      studentAnswer: studentAnswer || '(no answer submitted yet)',
+      studentAnswer: studentAnswer || "(no answer submitted yet)",
       expectedAnswer,
       concept,
       questionPrompt,
@@ -249,19 +261,19 @@ async function createAppServer() {
     };
 
     const resolveAiStatus = (category: string): string => {
-      if (category === 'unconfigured') return 'AI_UNCONFIGURED';
-      if (category === 'student_daily_limit') return 'DAILY_LIMIT_REACHED';
-      return 'AI_TEMPORARILY_UNAVAILABLE';
+      if (category === "unconfigured") return "AI_UNCONFIGURED";
+      if (category === "student_daily_limit") return "DAILY_LIMIT_REACHED";
+      return "AI_TEMPORARILY_UNAVAILABLE";
     };
 
     if (wantsStream) {
-      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-cache, no-transform');
-      res.setHeader('Connection', 'keep-alive');
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
       res.flushHeaders();
 
       let clientDisconnected = false;
-      res.on('close', () => {
+      res.on("close", () => {
         if (!res.writableEnded) {
           clientDisconnected = true;
         }
@@ -273,16 +285,19 @@ async function createAppServer() {
       };
 
       try {
-        const hintResult = await generateByteTutorHint(tutorPayload, (partial) => {
-          sendEvent('chunk', {
-            ...partial,
-            source: 'gemini',
-          });
-        });
-        sendEvent('done', hintResult);
+        const hintResult = await generateByteTutorHint(
+          tutorPayload,
+          (partial) => {
+            sendEvent("chunk", {
+              ...partial,
+              source: "gemini",
+            });
+          },
+        );
+        sendEvent("done", hintResult);
       } catch (err: unknown) {
         if (err instanceof TutorServiceError) {
-          sendEvent('error', {
+          sendEvent("error", {
             error: err.message,
             aiStatus: resolveAiStatus(err.errorCategory),
             errorCategory: err.errorCategory,
@@ -292,10 +307,10 @@ async function createAppServer() {
             studentQuota: err.studentQuota,
           });
         } else {
-          sendEvent('error', {
-            error: 'Byte AI Tutor is temporarily unavailable.',
-            aiStatus: 'AI_TEMPORARILY_UNAVAILABLE',
-            errorCategory: 'unknown',
+          sendEvent("error", {
+            error: "Byte AI Tutor is temporarily unavailable.",
+            aiStatus: "AI_TEMPORARILY_UNAVAILABLE",
+            errorCategory: "unknown",
             retryable: true,
           });
         }
@@ -327,51 +342,51 @@ async function createAppServer() {
       const message =
         err instanceof Error
           ? err.message
-          : 'Failed to contact Byte AI Tutor service.';
+          : "Failed to contact Byte AI Tutor service.";
       res.status(502).json({
         error: message,
-        aiStatus: 'AI_TEMPORARILY_UNAVAILABLE',
-        errorCategory: 'unknown',
+        aiStatus: "AI_TEMPORARILY_UNAVAILABLE",
+        errorCategory: "unknown",
         retryable: true,
       });
     }
   });
 
-  const httpServer = app.listen(port, '0.0.0.0', () => {
+  const httpServer = app.listen(port, "0.0.0.0", () => {
     console.log(`CODEBREAKERS server running on http://0.0.0.0:${port}`);
   });
 
   if (!isProd) {
-    const { createServer: createViteServer } = await import('vite');
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
         hmr: {
           server: httpServer,
-          protocol: 'wss',
+          protocol: "wss",
           clientPort: 443,
         },
       },
-      appType: 'custom',
+      appType: "custom",
     });
     app.use(vite.middlewares);
 
-    app.use('*', async (req: Request, res: Response, next) => {
+    app.use("*", async (req: Request, res: Response, next) => {
       try {
-        const templatePath = path.resolve(__dirname, 'index.html');
-        let html = fs.readFileSync(templatePath, 'utf-8');
+        const templatePath = path.resolve(__dirname, "index.html");
+        let html = fs.readFileSync(templatePath, "utf-8");
         html = await vite.transformIndexHtml(req.originalUrl, html);
-        res.status(200).set({ 'Content-Type': 'text/html' }).end(html);
+        res.status(200).set({ "Content-Type": "text/html" }).end(html);
       } catch (e) {
         vite.ssrFixStacktrace(e as Error);
         next(e);
       }
     });
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    const publicDir = path.resolve(__dirname, "public");
+
+    app.get("*", (_req: Request, res: Response) => {
+      res.sendFile(path.join(publicDir, "index.html"));
     });
   }
 }
