@@ -6,3 +6,12 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Vercel generated frontend build files
+/public/index.html
+/public/assets/*
+!/public/assets/aistudio/
+!/public/assets/aistudio/**
+
+# Local backup files
+/server.ts.backup
