@@ -8,7 +8,7 @@
 
 <br/>
 
-<img src="public/assets/aistudio/Screenshot_2026-11-22_145355_27e527c9.png" alt="CODEBREAKERS Game Preview" width="100%"/>
+<img src="public/assets/aistudio/CODEBREAKERS.png" alt="CODEBREAKERS Game Preview" width="100%"/>
 
 <br/>
 
